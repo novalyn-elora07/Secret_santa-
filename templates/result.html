@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Secret Santa assignment results – see who is giving to whom in your gift exchange." />
+  <title>🎁 Secret Santa Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Floating Snowflakes Background -->
+  <div class="snowflakes" aria-hidden="true">
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❆</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❆</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❆</div>
+    <div class="snowflake">❄</div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-brand">🎅 SecretSanta</div>
+    <div class="nav-links">
+      <a href="/" class="nav-link">Home</a>
+      <a href="/history" class="nav-link">History</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="hero hero-sm">
+      <div class="hero-badge success-badge">✅ Assignments Generated!</div>
+      <h1 class="hero-title">Ho Ho Ho!<br><span class="gradient-text">Here's Your List</span></h1>
+      <p class="hero-subtitle">
+        {{ participants | length }} participants — everyone has been assigned a unique gift recipient.
+      </p>
+    </div>
+
+    <!-- Stats bar -->
+    <div class="stats-bar">
+      <div class="stat">
+        <span class="stat-value">{{ assignment | length }}</span>
+        <span class="stat-label">Participants</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">0</span>
+        <span class="stat-label">Self-Assignments</span>
+      </div>
+      <div class="stat">
+        <span class="stat-value">100%</span>
+        <span class="stat-label">Unique Pairs</span>
+      </div>
+    </div>
+
+    <!-- Assignment Cards -->
+    <div class="assignments-grid" id="assignmentsGrid">
+      {% for giver, receiver in assignment.items() %}
+      <div class="assignment-card" style="animation-delay: {{ loop.index0 * 0.08 }}s">
+        <div class="assignment-avatar giver-avatar">
+          {{ giver[0].upper() }}
+        </div>
+        <div class="assignment-content">
+          <div class="giver-name">{{ giver }}</div>
+          <div class="assignment-arrow">
+            <span class="arrow-line"></span>
+            <span class="arrow-label">gives a gift to</span>
+            <span class="arrow-line"></span>
+          </div>
+          <div class="receiver-row">
+            <div class="assignment-avatar receiver-avatar">
+              {{ receiver[0].upper() }}
+            </div>
+            <div class="receiver-name">{{ receiver }}</div>
+          </div>
+        </div>
+        <div class="gift-icon">🎁</div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Table View Toggle -->
+    <div class="card table-card">
+      <div class="table-card-header">
+        <h2>📋 Assignment Table</h2>
+        <button class="btn btn-ghost btn-sm" onclick="toggleTable()" id="tableToggleBtn">Show Table</button>
+      </div>
+
+      <div id="assignmentTable" class="hidden">
+        <table class="results-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>🎅 Gift Giver</th>
+              <th>🎁 Gift Receiver</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for giver, receiver in assignment.items() %}
+            <tr>
+              <td class="row-num">{{ loop.index }}</td>
+              <td class="giver-cell">
+                <span class="table-avatar">{{ giver[0].upper() }}</span>
+                {{ giver }}
+              </td>
+              <td class="receiver-cell">
+                <span class="table-avatar receiver-table-avatar">{{ receiver[0].upper() }}</span>
+                {{ receiver }}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="result-actions">
+      <a href="/" class="btn btn-outline">
+        <span>🔄</span> New Assignment
+      </a>
+      <button class="btn btn-primary" onclick="printResults()">
+        <span>🖨️</span> Print Results
+      </button>
+      <button class="btn btn-secondary" onclick="copyResults()">
+        <span>📋</span> Copy to Clipboard
+      </button>
+    </div>
+
+    <!-- Clipboard toast -->
+    <div id="copyToast" class="toast hidden">✅ Copied to clipboard!</div>
+
+  </main>
+
+  <footer class="footer">
+    <p>Made with ❤️ and ☃️ | Secret Santa Generator &copy; 2024</p>
+  </footer>
+
+  <script>
+    // Pass assignment data to JS
+    const assignmentData = {{ assignment | tojson | safe }};
+  </script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

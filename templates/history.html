@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Secret Santa session history – view all past gift exchange assignments." />
+  <title>📜 History – Secret Santa Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="snowflakes" aria-hidden="true">
+    <div class="snowflake">❄</div><div class="snowflake">❅</div>
+    <div class="snowflake">❆</div><div class="snowflake">❄</div>
+    <div class="snowflake">❅</div><div class="snowflake">❆</div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-brand">🎅 SecretSanta</div>
+    <div class="nav-links">
+      <a href="/" class="nav-link">Home</a>
+      <a href="/history" class="nav-link active">History</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="hero hero-sm">
+      <div class="hero-badge">📜 Past Sessions</div>
+      <h1 class="hero-title">Assignment<br><span class="gradient-text">History</span></h1>
+      <p class="hero-subtitle">A record of all the Secret Santa magic that's been generated.</p>
+    </div>
+
+    {% if history %}
+      <div class="history-list">
+        {% for session in history %}
+        <div class="history-card">
+          <div class="history-header">
+            <div>
+              <span class="history-badge">Session #{{ loop.index }}</span>
+              <h3 class="history-title">{{ session.participants | length }} Participants</h3>
+              <p class="history-date">🕐 {{ session.timestamp }}</p>
+            </div>
+            <button class="btn btn-ghost btn-sm" onclick="toggleHistoryItem(this)">Show ▾</button>
+          </div>
+          <div class="history-body hidden">
+            <table class="results-table">
+              <thead>
+                <tr><th>#</th><th>🎅 Giver</th><th>🎁 Receiver</th></tr>
+              </thead>
+              <tbody>
+                {% for giver, receiver in session.assignment.items() %}
+                <tr>
+                  <td class="row-num">{{ loop.index }}</td>
+                  <td class="giver-cell">
+                    <span class="table-avatar">{{ giver[0].upper() }}</span>{{ giver }}
+                  </td>
+                  <td class="receiver-cell">
+                    <span class="table-avatar receiver-table-avatar">{{ receiver[0].upper() }}</span>{{ receiver }}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <div class="empty-icon">🎄</div>
+        <h2>No history yet!</h2>
+        <p>Generate your first Secret Santa assignment to see it here.</p>
+        <a href="/" class="btn btn-primary">Get Started →</a>
+      </div>
+    {% endif %}
+  </main>
+
+  <footer class="footer">
+    <p>Made with ❤️ and ☃️ | Secret Santa Generator &copy; 2024</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>

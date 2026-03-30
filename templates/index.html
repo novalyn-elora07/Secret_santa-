@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Secret Santa Generator – Enter your group and get instant Secret Santa assignments with no duplicates or self-assignments." />
+  <title>🎅 Secret Santa Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <!-- Floating Snowflakes Background -->
+  <div class="snowflakes" aria-hidden="true">
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❆</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❆</div>
+    <div class="snowflake">❄</div>
+    <div class="snowflake">❅</div>
+    <div class="snowflake">❆</div>
+    <div class="snowflake">❄</div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-brand">🎅 SecretSanta</div>
+    <div class="nav-links">
+      <a href="/" class="nav-link active">Home</a>
+      <a href="/history" class="nav-link">History</a>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="hero">
+      <div class="hero-badge">🎁 Gift Exchange Made Easy</div>
+      <h1 class="hero-title">Secret Santa<br><span class="gradient-text">Generator</span></h1>
+      <p class="hero-subtitle">Add your participants and we'll magically assign everyone a Secret Santa — guaranteed fair, no self-assignments!</p>
+    </div>
+
+    <!-- Error Alert -->
+    {% if error %}
+    <div class="alert alert-error" id="errorAlert">
+      <span class="alert-icon">⚠️</span>
+      <span>{{ error }}</span>
+      <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+    </div>
+    {% endif %}
+
+    <div class="card main-card">
+      <div class="card-header">
+        <h2>👥 Add Participants</h2>
+        <p>Enter names one by one using the button below, or paste a comma-separated list.</p>
+      </div>
+
+      <form id="santaForm" method="POST" action="/generate">
+        <!-- Dynamic name list -->
+        <div class="participants-list" id="participantsList">
+          <div class="participant-row" data-index="0">
+            <div class="participant-number">1</div>
+            <input
+              type="text"
+              class="participant-input"
+              placeholder="Enter name (e.g. Alice)"
+              autocomplete="off"
+              id="participant_0"
+            />
+            <button type="button" class="btn-remove" onclick="removeParticipant(this)" title="Remove">×</button>
+          </div>
+          <div class="participant-row" data-index="1">
+            <div class="participant-number">2</div>
+            <input
+              type="text"
+              class="participant-input"
+              placeholder="Enter name (e.g. Bob)"
+              autocomplete="off"
+              id="participant_1"
+            />
+            <button type="button" class="btn-remove" onclick="removeParticipant(this)" title="Remove">×</button>
+          </div>
+        </div>
+
+        <!-- Hidden input that carries the comma-separated list -->
+        <input type="hidden" name="participants" id="participantsHidden" />
+
+        <div class="form-actions-row">
+          <button type="button" class="btn btn-outline" id="addParticipantBtn" onclick="addParticipant()">
+            <span>+</span> Add Participant
+          </button>
+          <div class="participant-count">
+            <span id="participantCount">2</span> participants
+          </div>
+        </div>
+
+        <!-- Quick-paste option -->
+        <div class="divider">
+          <span>or paste a list</span>
+        </div>
+
+        <div class="paste-area">
+          <textarea
+            id="pasteInput"
+            class="paste-input"
+            placeholder="Alice, Bob, Charlie, Diana, Ethan…"
+            rows="2"
+          ></textarea>
+          <button type="button" class="btn btn-ghost" onclick="loadFromPaste()">Load Names</button>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-lg" id="generateBtn">
+          <span class="btn-icon">🎅</span>
+          Generate Secret Santa!
+        </button>
+      </form>
+    </div>
+
+    <!-- How It Works section -->
+    <section class="how-it-works">
+      <h2 class="section-title">How It Works</h2>
+      <div class="steps-grid">
+        <div class="step-card">
+          <div class="step-number">01</div>
+          <div class="step-icon">✍️</div>
+          <h3>Add Names</h3>
+          <p>Enter the names of everyone participating in your gift exchange.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">02</div>
+          <div class="step-icon">🔀</div>
+          <h3>We Shuffle</h3>
+          <p>Our algorithm randomly assigns each person a unique recipient — no self-assignments.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-number">03</div>
+          <div class="step-icon">🎁</div>
+          <h3>Share Results</h3>
+          <p>View and share the full assignment list with your group instantly.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Made with ❤️ and ☃️ | Secret Santa Generator &copy; 2024</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
